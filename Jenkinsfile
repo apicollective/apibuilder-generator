@@ -35,6 +35,7 @@ podTemplate(
       [{"serviceName": "apibuilder-generator",
       "dockerImageName": "apibuilder-generator",
       "dockerFilePath" : "/Dockerfile",
+      "sbtProject": "generator",
       "multiplatforms": "no"}]
       '''
       withCredentials([string(credentialsId: "jenkins-argocd-token", variable: 'ARGOCD_AUTH_TOKEN')]) {
@@ -43,7 +44,8 @@ podTemplate(
           pgImage: "flowcommerce/bentest-postgresql:latest",
           componentargs: "${jsondata}",
           sbtOnMain: "${sbtOnMain}",
-          sbtTest: "no"
+          sbtTest: "no",
+          compileOnce: true
           // => optional
           //orgName: "flowvault"
           // SBT test
