@@ -20,7 +20,11 @@ object ParserGenerator24 extends ParserGenerator {
   )
 }
 
-object ParserGenerator26 extends ParserGenerator {
+object ParserGenerator26 extends JodaParserGenerator
+object ParserGenerator28Scala2 extends JodaParserGenerator
+object ParserGenerator29Scala3 extends JodaParserGenerator
+
+abstract class JodaParserGenerator extends ParserGenerator {
   override def attributes(ssd: ScalaService): ParserGeneratorPlayVersionSpecificAttributes = {
     ParserGeneratorPlayVersionSpecificAttributes(
       baseImports ++ jodaImports(ssd)
@@ -50,13 +54,6 @@ object ParserGenerator26 extends ParserGenerator {
     }
     (dateImports ++ dateTimeImports).distinct
   }
-}
-
-object ParserGenerator28Scala2 extends AbstractParserGenerator
-object ParserGenerator29Scala3 extends AbstractParserGenerator
-abstract class AbstractParserGenerator extends ParserGenerator {
-  override def attributes(ssd: ScalaService): ParserGeneratorPlayVersionSpecificAttributes =
-    ParserGenerator26.attributes(ssd)
 }
 
 case class ParserGeneratorPlayVersionSpecificAttributes(imports: Seq[String])
