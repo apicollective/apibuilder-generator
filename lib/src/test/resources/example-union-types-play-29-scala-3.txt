@@ -72,20 +72,6 @@ package io.apibuilder.example.union.types.v0.models {
       }
     }
 
-
-
-    implicit def jsonReadsApidocExampleUnionTypesPrimitivesBazSeq[T <: io.apibuilder.example.union.types.v0.models.Baz]: play.api.libs.json.Reads[Seq[T]] = {
-      case a: play.api.libs.json.JsArray => {
-        val all: Seq[play.api.libs.json.JsResult[io.apibuilder.example.union.types.v0.models.Baz]] = a.value.map(jsonReadsApidocExampleUnionTypesPrimitivesBaz.reads).toSeq
-
-        all.collect { case e: play.api.libs.json.JsError => e }.toList match {
-          case Nil => play.api.libs.json.JsSuccess(all.collect { case play.api.libs.json.JsSuccess(v, _) => v.asInstanceOf[T] })
-          case errors => play.api.libs.json.JsError(play.api.libs.json.JsError.merge(errors.flatMap(_.errors), Nil))
-        }
-      }
-      case other => play.api.libs.json.JsError(s"Expected array but found [" + other.getClass.getName + "]")
-    }
-
     def jsObjectBaz(obj: io.apibuilder.example.union.types.v0.models.Baz): play.api.libs.json.JsObject = {
       obj match {
         case x: io.apibuilder.example.union.types.v0.models.BazInt => play.api.libs.json.Json.obj("integer" -> play.api.libs.json.Json.obj("value" -> play.api.libs.json.JsNumber(x.value)))

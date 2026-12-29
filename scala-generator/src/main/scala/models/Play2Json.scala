@@ -47,28 +47,6 @@ case class Play2JsonCommon(ssd: ScalaService, scala3Support: Boolean) {
     }
   }
 
-  private[models] def scala3CollectionReaders(union: ScalaUnion): Option[String] = {
-    if (scala3Support) {
-      val readerName = implicitReaderNameUnqualified(union.name)
-      val name = readerName + "Seq"
-      Some(s"""
-        |implicit def $name[T <: ${union.qualifiedName}]: play.api.libs.json.Reads[Seq[T]] = {
-        |  case a: play.api.libs.json.JsArray => {
-        |    val all: Seq[play.api.libs.json.JsResult[${union.qualifiedName}]] = a.value.map(${readerName}.reads).toSeq
-        |
-        |    all.collect { case e: play.api.libs.json.JsError => e }.toList match {
-        |      case Nil => play.api.libs.json.JsSuccess(all.collect { case play.api.libs.json.JsSuccess(v, _) => v.asInstanceOf[T] })
-        |      case errors => play.api.libs.json.JsError(play.api.libs.json.JsError.merge(errors.flatMap(_.errors), Nil))
-        |    }
-        |  }
-        |  case other => play.api.libs.json.JsError(s"Expected array but found [" + other.getClass.getName + "]")
-        |}
-        |""".stripMargin)
-    } else {
-      None
-    }
-  }
-
   private[models] def implicitUnionReader(union: ScalaUnion): String = {
     if (scala3Support) {
       s"implicit def ${implicitReaderNameUnqualified(union.name)}[T <: ${union.qualifiedName}]: play.api.libs.json.Reads[T]"
@@ -221,14 +199,10 @@ case class Play2Json(
   }
 
   private[models] def readers(union: ScalaUnion): String = {
-    (
-      Seq(
-          union.discriminator match {
-            case None => readersWithoutDiscriminator(union)
-            case Some(discriminator) => readersWithDiscriminator(union, discriminator)
-          }
-        ) ++ play2JsonCommon.scala3CollectionReaders(union).toSeq
-      ).mkString("\n\n").trim
+    (union.discriminator match {
+      case None => readersWithoutDiscriminator(union)
+      case Some(discriminator) => readersWithDiscriminator(union, discriminator)
+    }).trim
   }
 
   private def readersWithoutDiscriminator(union: ScalaUnion): String = {
@@ -285,7 +259,7 @@ case class Play2Json(
     }
     val defaultDiscriminatorClause = union.defaultType match {
       case None => "case e: play.api.libs.json.JsError => e"
-      case Some(defaultType) => s"case _: play.api.libs.json.JsError => readDiscriminator(\"${defaultType.discriminatorName}\")"
+      case Some(defaultType) => s"case _: play.api.libs.json.JsError => readDiscriminator(\"${defaultType.discriminatorName}\")$scala3Cast"
     }
 
     Seq(
