@@ -2,7 +2,7 @@ package models.generator.anorm
 
 import io.apibuilder.generator.v0.models.{Attribute, InvocationForm}
 
-import scala.generator.anorm.ParserGenerator28Scala2
+import scala.generator.anorm.{ParserGenerator28Scala2, ParserGenerator29Scala3}
 import org.scalatest.funspec.AnyFunSpec
 import org.scalatest.matchers.should.Matchers
 
@@ -340,6 +340,11 @@ class ParserGenerator28Scala2Spec extends AnyFunSpec with Matchers {
         models.TestHelper.assertEqualsFile("/generator/anorm/datetime-java.txt", files.last.contents)
       }
     }
+  }
+
+  it("anorm_2_9_scala_3_parsers generates the same code") {
+    val form = ServiceBuilder(models = Seq(dateTimeModel)).form
+    ParserGenerator29Scala3.invoke(form) should be(ParserGenerator28Scala2.invoke(form))
   }
 
 }

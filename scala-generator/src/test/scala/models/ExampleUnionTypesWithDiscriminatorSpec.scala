@@ -28,4 +28,14 @@ class ExampleUnionTypesWithDiscriminatorSpec extends AnyFunSpec with Matchers {
     }
   }
 
+  it("generates expected code for play 2.9 client and scala 3") {
+    Play29Scala3ClientGenerator.invoke(InvocationForm(service = service)) match {
+      case Left(errors) => fail(errors.mkString(", "))
+      case Right(sourceFiles) => {
+        sourceFiles.size shouldBe 1
+        models.TestHelper.assertEqualsFile("/union-types-discriminator-service-play-29-scala-3.txt", sourceFiles.head.contents)
+      }
+    }
+  }
+
 }

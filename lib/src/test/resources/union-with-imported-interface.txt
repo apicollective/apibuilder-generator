@@ -59,19 +59,6 @@ package ns.models {
 
     implicit def jsonReadsSseExample[T <: ns.models.Example]: play.api.libs.json.Reads[T] = (json: play.api.libs.json.JsValue) => play.api.libs.json.JsError("Union has no declared types")
 
-
-    implicit def jsonReadsSseExampleSeq[T <: ns.models.Example]: play.api.libs.json.Reads[Seq[T]] = {
-      case a: play.api.libs.json.JsArray => {
-        val all: Seq[play.api.libs.json.JsResult[ns.models.Example]] = a.value.map(jsonReadsSseExample.reads).toSeq
-
-        all.collect { case e: play.api.libs.json.JsError => e }.toList match {
-          case Nil => play.api.libs.json.JsSuccess(all.collect { case play.api.libs.json.JsSuccess(v, _) => v.asInstanceOf[T] })
-          case errors => play.api.libs.json.JsError(play.api.libs.json.JsError.merge(errors.flatMap(_.errors), Nil))
-        }
-      }
-      case other => play.api.libs.json.JsError(s"Expected array but found [" + other.getClass.getName + "]")
-    }
-
     def jsObjectExample(obj: ns.models.Example): play.api.libs.json.JsObject = {
       obj match {
 
